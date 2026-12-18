@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="cupcake">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>読書記録</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="bg-base-200 min-h-screen p-4 md:p-8">
+  <main class="max-w-xl mx-auto space-y-6">
+    <header class="text-center">
+      <h1 class="text-3xl font-bold text-primary">読書記録</h1>
+    </header>
+
+    <!-- 入力フォーム -->
+    <section class="card bg-base-100 shadow-md p-6">
+      <form id="recordForm" class="space-y-4">
+        <div>
+          <label for="planInput" class="label">
+            <span class="label-text font-semibold">予定</span>
+          </label>
+          <input type="text" id="planInput" class="input input-bordered w-full" placeholder="例: 3章を読む" required />
+        </div>
+
+        <div>
+          <label for="pagesInput" class="label">
+            <span class="label-text font-semibold">出来たページ数</span>
+          </label>
+          <input type="text" id="pagesInput" class="input input-bordered w-full" placeholder="例: p.45〜60（15ページ）" required />
+        </div>
+
+        <div>
+          <label for="commentInput" class="label">
+            <span class="label-text font-semibold">ひとこと感想</span>
+          </label>
+          <textarea id="commentInput" class="textarea textarea-bordered w-full" placeholder="例: 分かりやすくてサクサク読めた！" rows="2" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">記録を追加する</button>
+      </form>
+    </section>
+
+    <!-- 一覧表示 -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold">記録の一覧</h2>
+      <div id="recordList" class="space-y-3">
+        <!-- 記録がここに表示されます -->
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = '読書記録';
+
+    // LocalStorageからデータを取得する
+    function getRecords() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    // LocalStorageにデータを保存する
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    // 一覧を描画する（新しいものが上）
+    function renderRecords() {
+      const records = getRecords();
+      const listElement = document.getElementById('recordList');
+      listElement.innerHTML = '';
+
+      if (records.length === 0) {
+        listElement.innerHTML = '<p class="text-base-content/60 text-center py-4">まだ記録がありません。</p>';
+        return;
+      }
+
+      records.forEach((record) => {
+        const card = document.createElement('div');
+        card.className = 'card bg-base-100 shadow p-4 space-y-2';
+
+        const planTitle = document.createElement('h3');
+        planTitle.className = 'font-bold text-lg text-primary';
+        planTitle.textContent = record.plan;
+
+        const pagesInfo = document.createElement('p');
+        pagesInfo.className = 'text-sm text-base-content/80';
+        pagesInfo.textContent = '📖 出来たページ数: ' + record.pages;
+
+        const commentInfo = document.createElement('p');
+        commentInfo.className = 'text-sm whitespace-pre-wrap';
+        commentInfo.textContent = '💬 感想: ' + record.comment;
+
+        card.appendChild(planTitle);
+        card.appendChild(pagesInfo);
+        card.appendChild(commentInfo);
+        listElement.appendChild(card);
+      });
+    }
+
+    // フォーム送信時の処理（追加）
+    const form = document.getElementById('recordForm');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const planInput = document.getElementById('planInput');
+      const pagesInput = document.getElementById('pagesInput');
+      const commentInput = document.getElementById('commentInput');
+
+      const newRecord = {
+        plan: planInput.value.trim(),
+        pages: pagesInput.value.trim(),
+        comment: commentInput.value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      const records = getRecords();
+      // 新しいものが上に来るように先頭に追加
+      records.unshift(newRecord);
+      saveRecords(records);
+
+      renderRecords();
+      form.reset();
+    });
+
+    // ページの初期読み込み時
+    renderRecords();
+  </script>
+</body>
+</html>
